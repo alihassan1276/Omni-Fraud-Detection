@@ -4,455 +4,393 @@ import streamlit as st
 
 
 def apply_custom_css():
-    """Apply professional academic conference CSS styling."""
+    """Apply ultra-premium Aurora Dark Mode glassmorphism CSS styling."""
     st.markdown("""
     <style>
-    /* Import Google Fonts */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    /* ============================================================
+       GOOGLE FONTS
+       ============================================================ */
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
-    /* Global Styles */
-    * {
-        font-family: 'Inter', sans-serif;
+    /* ============================================================
+       CSS VARIABLES
+       ============================================================ */
+    :root {
+        --bg-color: #030305;
+        --glass-bg: rgba(255, 255, 255, 0.02);
+        --glass-border: rgba(255, 255, 255, 0.06);
+        --glass-hover: rgba(255, 255, 255, 0.04);
+        --text-primary: #ffffff;
+        --text-secondary: #94a3b8;
+        --text-muted: #475569;
+        
+        /* Aurora Palette */
+        --aurora-1: #00f2fe;
+        --aurora-2: #4facfe;
+        --aurora-3: #f093fb;
+        --aurora-4: #f5576c;
+        
+        --gradient-primary: linear-gradient(135deg, var(--aurora-1) 0%, var(--aurora-2) 100%);
+        --gradient-secondary: linear-gradient(135deg, var(--aurora-3) 0%, var(--aurora-4) 100%);
+        
+        --radius-xl: 24px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
     }
 
-    /* Main Container */
+    /* ============================================================
+       GLOBAL RESET & BASE
+       ============================================================ */
+    .stApp, .stApp p, .stApp span, .stApp div, .stApp label, .stApp li {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Preserve Streamlit Material Icons */
+    [data-testid="stIconMaterial"] {
+        font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+    }
+
+    .stApp {
+        background-color: var(--bg-color) !important;
+        background-image: 
+            radial-gradient(circle at 15% 50%, rgba(0, 242, 254, 0.08), transparent 25%),
+            radial-gradient(circle at 85% 30%, rgba(240, 147, 251, 0.08), transparent 25%),
+            radial-gradient(circle at 50% 80%, rgba(79, 172, 254, 0.06), transparent 30%) !important;
+    }
+
     .main {
-        background: #f8f9fa !important;
+        background: transparent !important;
         padding: 2rem 1rem;
     }
 
-    /* Force light theme */
-    .stApp {
-        background: #f8f9fa !important;
+    .block-container {
+        max-width: 1200px;
+        padding-top: 2rem !important;
     }
 
-    /* Header */
-    .main-header {
-        text-align: center;
-        color: #1a202c !important;
-        font-size: 3rem;
+    /* ============================================================
+       TYPOGRAPHY
+       ============================================================ */
+    h1, h2, h3, h4, h5, h6, p, label, li {
+        color: var(--text-primary);
+    }
+
+    .stMarkdown p, .stMarkdown li {
+        color: var(--text-primary);
+    }
+
+    h1, h2, h3 {
         font-weight: 800;
-        margin-bottom: 0.5rem;
-        letter-spacing: -0.02em;
-        animation: fadeInDown 0.8s ease-out;
+        letter-spacing: -0.04em;
     }
 
-    .sub-header {
+    a {
+        color: var(--aurora-1) !important;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    a:hover {
+        color: var(--aurora-3) !important;
+        text-shadow: 0 0 10px rgba(240, 147, 251, 0.5);
+    }
+
+    /* ============================================================
+       HEADER STYLES
+       ============================================================ */
+    .premium-header {
         text-align: center;
-        color: #2d3748 !important;
-        font-size: 1.1rem;
-        margin-bottom: 3rem;
-        font-weight: 500;
-        animation: fadeInUp 0.8s ease-out;
-        line-height: 1.6;
+        padding: 3rem 1rem 2rem 1rem;
+        animation: fadeInDown 1s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
     }
 
-    /* Card Styles */
-    .stApp > div > div > div > div {
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 20px;
-        padding: 2rem;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(10px);
-    }
-
-    /* Button Styles */
-    .stButton>button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border-radius: 15px;
-        padding: 1rem 2rem;
-        font-size: 1.1rem;
-        font-weight: 600;
-        border: none;
-        width: 100%;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        letter-spacing: 0.5px;
-    }
-
-    .stButton>button:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
-        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    }
-
-    .stButton>button:active {
-        transform: translateY(-1px);
-    }
-
-    /* File Uploader */
-    .stFileUploader {
-        background: white;
-        border-radius: 15px;
-        padding: 1.5rem;
-        border: 2px dashed #cbd5e0;
-        transition: all 0.3s ease;
-    }
-
-    .stFileUploader:hover {
-        border-color: #667eea;
-        background: #f7fafc;
-    }
-
-    /* Radio Buttons */
-    .stRadio > label {
-        font-weight: 600;
-        color: #2d3748;
-        font-size: 1rem;
+    .premium-header h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(to right, var(--aurora-1), var(--aurora-3), var(--aurora-1));
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradientShift 5s linear infinite;
         margin-bottom: 0.5rem;
     }
 
-    .stRadio > div {
-        background: white;
-        padding: 1rem;
-        border-radius: 10px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    .premium-tagline {
+        color: var(--text-secondary) !important;
+        font-size: 1.1rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
     }
 
-    /* Checkbox */
-    .stCheckbox {
-        background: white;
-        padding: 0.75rem;
-        border-radius: 8px;
+    /* ============================================================
+       GLASSMORPHISM COMPONENTS
+       ============================================================ */
+    .glass-card, [data-testid="stSidebar"] > div:first-child, .stImage, [data-testid="stFileUploader"], .confidence-summary, .verdict-card {
+        background: var(--glass-bg) !important;
+        backdrop-filter: blur(24px) !important;
+        -webkit-backdrop-filter: blur(24px) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: var(--radius-xl) !important;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5) !important;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    /* Progress Bar */
-    .stProgress > div > div > div {
-        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-        border-radius: 10px;
+    /* Hover effects for interactive glass elements */
+    [data-testid="stFileUploader"]:hover {
+        background: var(--glass-hover) !important;
+        border-color: rgba(0, 242, 254, 0.3) !important;
+        box-shadow: 0 0 40px rgba(0, 242, 254, 0.1) !important;
+        transform: translateY(-2px);
     }
 
-    /* Sidebar - Modern Professional Style */
+    /* ============================================================
+       BUTTONS — Animated Neon
+       ============================================================ */
+    .stButton > button {
+        background: var(--gradient-primary) !important;
+        background-size: 200% auto !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 100px !important; /* Pill shape */
+        padding: 1rem 2rem !important;
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.05em !important;
+        width: 100% !important;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        box-shadow: 0 10px 20px -10px rgba(0, 242, 254, 0.5) !important;
+        text-transform: uppercase;
+    }
+
+    .stButton > button:hover {
+        background-position: right center !important;
+        transform: translateY(-3px) !important;
+        box-shadow: 0 15px 30px -10px rgba(0, 242, 254, 0.7), 0 0 20px rgba(79, 172, 254, 0.4) !important;
+    }
+
+    .stButton > button span {
+        color: #ffffff !important;
+    }
+
+    /* ============================================================
+       FILE UPLOADER INTERNALS
+       ============================================================ */
+    [data-testid="stFileUploader"] {
+        padding: 2.5rem !important;
+        text-align: center;
+    }
+
+    /* ============================================================
+       SIDEBAR & CHECKBOXES
+       ============================================================ */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #1e3a5f 0%, #2c3e50 100%) !important;
-        padding: 0 !important;
+        background: transparent !important;
+        border-right: none !important;
     }
 
     [data-testid="stSidebar"] > div:first-child {
-        padding: 1rem 1rem 2rem 1rem !important;
+        margin: 1rem;
+        border-radius: var(--radius-xl);
+        padding: 2rem 1.5rem !important;
     }
 
-    [data-testid="stSidebar"] .stMarkdown {
-        color: #ffffff !important;
-    }
-
-    [data-testid="stSidebar"] .stMarkdown p {
-        color: #ffffff !important;
-    }
-
-    [data-testid="stSidebar"] h2 {
-        color: #ffffff !important;
-        font-weight: 700;
-        font-size: 1.5rem;
-    }
-
-    [data-testid="stSidebar"] h3 {
-        color: #ffffff !important;
-        font-weight: 700;
-        font-size: 1.3rem;
-    }
-
-    /* Sidebar Radio Buttons - Modern Style with proper alignment */
-    [data-testid="stSidebar"] .stRadio {
-        margin: 0 0 1.5rem 0 !important;
-    }
-
-    [data-testid="stSidebar"] .stRadio > div {
-        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%) !important;
-        padding: 1.25rem !important;
-        border-radius: 15px !important;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
-        border: 2px solid rgba(255,255,255,0.3) !important;
-        margin: 0 !important;
-    }
-
-    [data-testid="stSidebar"] .stRadio label {
-        color: #1a202c !important;
-        font-weight: 600 !important;
-        font-size: 0.95rem !important;
-        transition: all 0.2s ease;
-        padding: 0.5rem 0 !important;
-    }
-
-    [data-testid="stSidebar"] .stRadio > label {
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        margin-bottom: 0 !important;
-    }
-
-    [data-testid="stSidebar"] .stRadio label:hover {
-        color: #000000 !important;
-    }
-
-    [data-testid="stSidebar"] .stRadio > div > label {
-        margin-bottom: 0.75rem !important;
-    }
-
-    /* Sidebar Checkbox - Modern Style with proper alignment */
-    [data-testid="stSidebar"] .stCheckbox {
-        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%) !important;
-        padding: 1.25rem !important;
-        border-radius: 15px !important;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
-        border: 2px solid rgba(255,255,255,0.3) !important;
-        transition: all 0.3s ease;
-        margin: 0 0 1.5rem 0 !important;
-    }
-
-    [data-testid="stSidebar"] .stCheckbox:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3) !important;
-    }
-
-    [data-testid="stSidebar"] .stCheckbox label {
-        color: #1a202c !important;
-        font-weight: 600 !important;
-        font-size: 0.95rem !important;
-    }
-
-    /* Sidebar Info/Success/Warning Boxes - Maximum Readability */
-    [data-testid="stSidebar"] .stAlert,
-    [data-testid="stSidebar"] [data-baseweb="notification"],
-    [data-testid="stSidebar"] .element-container .stAlert {
-        background: #ffffff !important;
-        border-radius: 15px !important;
-        padding: 1.25rem !important;
-        border: 2px solid #dee2e6 !important;
-        border-left: 5px solid !important;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
-        margin: 0 0 1.5rem 0 !important;
-    }
-
-    [data-testid="stSidebar"] .stAlert *,
-    [data-testid="stSidebar"] [data-baseweb="notification"] * {
-        color: #000000 !important;
-        font-size: 0.9rem !important;
-        line-height: 1.6 !important;
-        font-weight: 500 !important;
-        -webkit-font-smoothing: antialiased !important;
-        -moz-osx-font-smoothing: grayscale !important;
-    }
-
-    [data-testid="stSidebar"] .stAlert strong,
-    [data-testid="stSidebar"] [data-baseweb="notification"] strong {
-        color: #000000 !important;
-        font-weight: 800 !important;
-        font-size: 0.95rem !important;
-    }
-
-    /* Info Box - Blue Background */
-    [data-testid="stSidebar"] [data-baseweb="notification"][kind="info"],
-    [data-testid="stSidebar"] .stInfo {
-        border-left-color: #0d6efd !important;
-        background: #cfe2ff !important;
-    }
-
-    [data-testid="stSidebar"] [data-baseweb="notification"][kind="info"] *,
-    [data-testid="stSidebar"] .stInfo * {
-        color: #052c65 !important;
-    }
-
-    /* Success Box - Green Background */
-    [data-testid="stSidebar"] [data-baseweb="notification"][kind="success"],
-    [data-testid="stSidebar"] .stSuccess {
-        border-left-color: #198754 !important;
-        background: #d1e7dd !important;
-    }
-
-    [data-testid="stSidebar"] [data-baseweb="notification"][kind="success"] *,
-    [data-testid="stSidebar"] .stSuccess * {
-        color: #0a3622 !important;
-    }
-
-    /* Warning Box - Yellow Background */
-    [data-testid="stSidebar"] [data-baseweb="notification"][kind="warning"],
-    [data-testid="stSidebar"] .stWarning {
-        border-left-color: #fd7e14 !important;
-        background: #fff3cd !important;
-    }
-
-    [data-testid="stSidebar"] [data-baseweb="notification"][kind="warning"] *,
-    [data-testid="stSidebar"] .stWarning * {
-        color: #664d03 !important;
-    }
-
-    /* Success/Error Messages - High Contrast */
-    .stSuccess {
-        background: #d4edda !important;
-        color: #155724 !important;
-        border: 2px solid #28a745 !important;
-        border-left: 5px solid #28a745 !important;
-        border-radius: 12px;
-        padding: 1.2rem;
-        font-weight: 600;
-        animation: slideInRight 0.5s ease-out;
-    }
-
-    .stSuccess p, .stSuccess strong, .stSuccess li {
-        color: #155724 !important;
+    .stCheckbox label {
+        color: var(--text-secondary) !important;
         font-weight: 500 !important;
     }
 
-    .stError {
-        background: #f8d7da !important;
-        color: #721c24 !important;
-        border: 2px solid #dc3545 !important;
-        border-left: 5px solid #dc3545 !important;
-        border-radius: 12px;
-        padding: 1.2rem;
-        font-weight: 600;
-        animation: slideInRight 0.5s ease-out;
+    .stCheckbox div[data-testid="stCheckbox"] > div {
+        border-color: var(--glass-border) !important;
+        background: rgba(0,0,0,0.2) !important;
     }
 
-    .stError p, .stError strong, .stError li {
-        color: #721c24 !important;
-        font-weight: 500 !important;
+    /* ============================================================
+       PROGRESS BARS
+       ============================================================ */
+    .stProgress > div > div > div {
+        background: var(--gradient-primary) !important;
+        border-radius: 100px !important;
     }
 
-    /* Info Box - High Contrast */
-    .stInfo {
-        background: #cfe2ff !important;
-        color: #084298 !important;
-        border: 2px solid #0d6efd !important;
-        border-left: 5px solid #0d6efd !important;
-        border-radius: 12px;
-        padding: 1.2rem;
-        font-weight: 500;
+    .stProgress > div > div {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-radius: 100px !important;
+        height: 8px !important;
     }
 
-    .stInfo p, .stInfo strong, .stInfo li {
-        color: #084298 !important;
-        font-weight: 500 !important;
+    /* ============================================================
+       ALERT BOXES
+       ============================================================ */
+    .stSuccess, .stError, .stInfo, .stWarning {
+        background: rgba(0, 0, 0, 0.4) !important;
+        backdrop-filter: blur(10px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: var(--radius-lg) !important;
     }
 
-    /* Warning Box - High Contrast */
-    .stWarning {
-        background: #fff3cd !important;
-        color: #664d03 !important;
-        border: 2px solid #ffc107 !important;
-        border-left: 5px solid #ffc107 !important;
-        border-radius: 12px;
-        padding: 1.2rem;
-        font-weight: 500;
-    }
-
-    .stWarning p, .stWarning strong, .stWarning li {
-        color: #664d03 !important;
-        font-weight: 500 !important;
-    }
-
-    /* Animations */
-    @keyframes fadeInDown {
-        from {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes slideInRight {
-        from {
-            opacity: 0;
-            transform: translateX(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-
-    /* Divider */
-    hr {
-        margin: 2rem 0;
-        border: none;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, #cbd5e0, transparent);
-    }
-
-    /* Image Display */
-    .stImage {
-        border-radius: 15px;
+    /* ============================================================
+       VERDICT RESULT CARDS (Custom UI)
+       ============================================================ */
+    .verdict-card {
+        padding: 2.5rem 2rem;
+        text-align: center;
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        margin-bottom: 2rem;
+        position: relative;
         overflow: hidden;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease;
     }
 
-    .stImage:hover {
-        transform: scale(1.02);
+    .verdict-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 4px;
+        background: var(--gradient-primary);
     }
 
-    /* Markdown Headers */
-    h1, h2, h3, h4, h5, h6 {
-        color: #1a202c !important;
+    .verdict-fake::before { background: linear-gradient(90deg, #ff0844, #ffb199); }
+    .verdict-real::before { background: linear-gradient(90deg, #0ba360, #3cba92); }
+
+    .verdict-label {
+        font-size: 0.85rem;
         font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--text-secondary) !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .verdict-title {
+        font-size: 2.5rem;
+        font-weight: 800;
         margin-bottom: 1rem;
+        letter-spacing: -0.02em;
     }
 
-    h3 {
-        font-size: 1.5rem;
+    .verdict-fake .verdict-title { color: #ffb199 !important; text-shadow: 0 0 20px rgba(255, 8, 68, 0.3); }
+    .verdict-real .verdict-title { color: #3cba92 !important; text-shadow: 0 0 20px rgba(11, 163, 96, 0.3); }
+
+    .verdict-desc {
+        font-size: 1rem;
+        font-weight: 400;
+        color: var(--text-secondary) !important;
+        line-height: 1.6;
     }
 
-    h4 {
-        font-size: 1.25rem;
-        color: #2d3748 !important;
+    /* ============================================================
+       SCORE BARS (Custom UI)
+       ============================================================ */
+    .score-bar-container { margin-bottom: 1.5rem; }
+    
+    .score-bar-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary) !important;
     }
 
-    /* Ensure all text is visible */
-    p, li, span, div {
-        color: #2d3748 !important;
+    .score-bar-track {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 100px;
+        overflow: hidden;
     }
 
-    /* Force readable text in ALL alert boxes */
-    .stAlert, [data-testid*="stNotification"], [data-baseweb="notification"] {
-        font-size: 0.95rem !important;
-        line-height: 1.7 !important;
+    .score-bar-fill {
+        height: 100%;
+        border-radius: 100px;
+        transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .stAlert *, [data-testid*="stNotification"] *, [data-baseweb="notification"] * {
-        color: inherit !important;
+    .score-bar-fake .score-bar-fill {
+        background: linear-gradient(90deg, #ff0844, #ffb199);
+        box-shadow: 0 0 10px rgba(255, 8, 68, 0.5);
     }
 
-    .stAlert p, .stAlert li, .stAlert span,
-    [data-testid*="stNotification"] p, [data-testid*="stNotification"] li, [data-testid*="stNotification"] span,
-    [data-baseweb="notification"] p, [data-baseweb="notification"] li, [data-baseweb="notification"] span {
-        margin: 0.5rem 0 !important;
-        color: inherit !important;
+    .score-bar-real .score-bar-fill {
+        background: linear-gradient(90deg, #0ba360, #3cba92);
+        box-shadow: 0 0 10px rgba(11, 163, 96, 0.5);
     }
 
-    .stAlert strong, [data-testid*="stNotification"] strong, [data-baseweb="notification"] strong {
-        font-weight: 700 !important;
-        color: inherit !important;
+    /* ============================================================
+       REASONING & FORENSIC TAGS
+       ============================================================ */
+    .reasoning-card {
+        background: rgba(0, 242, 254, 0.05);
+        border: 1px solid rgba(0, 242, 254, 0.15);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+        position: relative;
     }
 
-    /* Tips Box */
-    .stMarkdown ul {
-        background: #f7fafc;
-        padding: 1rem 1.5rem;
-        border-radius: 10px;
-        border-left: 4px solid #667eea;
+    .reasoning-card::before {
+        content: '"';
+        position: absolute;
+        top: -10px; left: 15px;
+        font-size: 4rem;
+        color: rgba(0, 242, 254, 0.1);
+        font-family: serif;
     }
 
-    /* Metric Cards */
-    [data-testid="metric-container"] {
-        background: white;
-        padding: 1rem;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    .reasoning-card .reasoning-body {
+        font-size: 1rem;
+        line-height: 1.7;
+        color: #e2e8f0 !important;
     }
+
+    .forensic-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+    }
+
+    .forensic-chip {
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 100px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-primary) !important;
+        transition: all 0.3s ease;
+    }
+
+    .forensic-chip:hover {
+        background: rgba(240, 147, 251, 0.1);
+        border-color: rgba(240, 147, 251, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(240, 147, 251, 0.2);
+    }
+
+    /* ============================================================
+       ANIMATIONS
+       ============================================================ */
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* Hide Streamlit elements */
+    #MainMenu { visibility: hidden; }
+    footer { visibility: hidden; }
+
     </style>
     """, unsafe_allow_html=True)

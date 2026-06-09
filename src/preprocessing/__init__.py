@@ -1,5 +1,5 @@
 """Image preprocessing utilities."""
 
-from .image_processor import preprocess_image, DEFAULT_IMAGE_SIZE
+from .image_processor import prepare_image_for_api, get_image_info
 
-__all__ = ['preprocess_image', 'DEFAULT_IMAGE_SIZE']
+__all__ = ['prepare_image_for_api', 'get_image_info']

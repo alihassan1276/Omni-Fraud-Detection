@@ -1,54 +1,48 @@
-"""Model loading utilities."""
+"""Model loading utilities — Google Gemini API client initialization."""
 
+import os
 import streamlit as st
-from tensorflow import keras
-from huggingface_hub import hf_hub_download
-from .architecture import build_effatt_model, attention_block
-
-
-IMAGE_SIZE = 128
+from .architecture import GeminiAnalyzer
 
 
 @st.cache_resource
 def load_model():
-    """Load the trained model weights from Hugging Face Model Hub - CACHED!
+    """Initialize the Gemini Analyzer with API key.
+
+    Looks for the API key in this order:
+    1. Streamlit secrets (st.secrets["GOOGLE_API_KEY"])
+    2. Environment variable (GOOGLE_API_KEY)
 
     Returns:
-        Loaded Keras model or None if loading fails
+        GeminiAnalyzer instance or None if API key is not found
     """
+    api_key = None
+
+    # Try Streamlit secrets first
     try:
-        with st.spinner("🔄 Loading AI model..."):
-            # Download model from Hugging Face Model Hub
-            model_path = hf_hub_download(
-                repo_id="CemRoot/deepfake-detection-model",
-                filename="best_model_effatt.h5",
-                repo_type="model"
-            )
+        api_key = st.secrets["GOOGLE_API_KEY"]
+    except (KeyError, FileNotFoundError, AttributeError):
+        pass
 
-        # Try loading full model first (silent)
-        try:
-            def RescaleGAP(tensors):
-                return tensors[0] / tensors[1]
+    # Fall back to environment variable
+    if not api_key:
+        api_key = os.environ.get("GOOGLE_API_KEY")
 
-            model = keras.models.load_model(
-                model_path,
-                custom_objects={
-                    'attention_block': attention_block,
-                    'RescaleGAP': RescaleGAP
-                },
-                compile=False
-            )
-            return model
-        except:
-            # Rebuild and load weights (silent fallback)
-            try:
-                model = build_effatt_model(input_shape=(IMAGE_SIZE, IMAGE_SIZE, 3))
-                model.load_weights(model_path)
-                return model
-            except Exception as weight_error:
-                st.error(f"❌ Failed to load model. Please contact support.")
-                return None
+    if not api_key:
+        st.error(
+            "⚠️ **Google AI Studio API Key Required**\n\n"
+            "Please provide your API key via one of these methods:\n\n"
+            "**Option 1:** Create `.streamlit/secrets.toml` with:\n"
+            "```\nGOOGLE_API_KEY = \"your-key-here\"\n```\n\n"
+            "**Option 2:** Set environment variable:\n"
+            "```\nset GOOGLE_API_KEY=your-key-here\n```\n\n"
+            "Get a free API key at [aistudio.google.com](https://aistudio.google.com/)"
+        )
+        return None
 
+    try:
+        analyzer = GeminiAnalyzer(api_key=api_key)
+        return analyzer
     except Exception as e:
-        st.error(f"❌ Error loading model. Please refresh the page or contact support.")
+        st.error(f"❌ Failed to initialize Gemini client: {e}")
         return None

@@ -1,30 +1,27 @@
 """
-DeepFake Detection System - AICS 2025
+Omni Fraud Detection System -- Powered by Google Gemini AI
 Main Streamlit Application
-
-Developed by: Emin Cem Koyluoglu
-Conference: 33rd Irish Conference on Artificial Intelligence and Cognitive Science (AICS 2025)
 """
 
 import streamlit as st
-import numpy as np
 from PIL import Image
 
 from model import load_model
-from preprocessing import preprocess_image
+from preprocessing import prepare_image_for_api, get_image_info
 from ui import apply_custom_css, render_header, render_footer, render_sidebar
 
 
 # ========================= PAGE CONFIG =========================
 st.set_page_config(
-    page_title="DeepFake Detection - AICS 2025 | Emin Cem Koyluoglu",
-    page_icon="🔍",
+    page_title="Omni Fraud Detection System",
+    page_icon="🛡️",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
 
 # ========================= MAIN APPLICATION =========================
+
 
 def main():
     """Main application entry point."""
@@ -34,128 +31,258 @@ def main():
     # Render header
     render_header()
 
-    # Load model
-    model = load_model()
+    # Load Gemini analyzer
+    analyzer = load_model()
 
-    if model is None:
-        st.error("⚠️ Model could not be loaded. Please refresh the page or contact the administrator.")
+    if analyzer is None:
         return
 
     # Render sidebar and get settings
-    preprocess_method, show_debug = render_sidebar()
+    show_debug = render_sidebar()
 
     # Two-column layout
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("### 📤 Image Upload")
+        st.markdown(
+            """
+        <div class="section-title">
+            <span class="icon">&#128228;</span> Upload & Configuration
+        </div>
+        """,
+            unsafe_allow_html=True,
+        )
+
+        # Fraud Mode Selector
+        analysis_type = st.selectbox(
+            "Select Analysis Mode",
+            ["Document Forgery", "KYC / Identity Fraud", "Synthetic Media / Deepfake"],
+            help="Choose the type of fraud analysis to perform on the uploaded image.",
+        )
+
         uploaded_file = st.file_uploader(
             "Select an image file...",
-            type=['jpg', 'jpeg', 'png'],
-            help="Upload a JPG, JPEG, or PNG format image for deepfake analysis"
+            type=["jpg", "jpeg", "png"],
+            help="Upload a JPG, JPEG, or PNG format image for fraud analysis",
         )
 
         if uploaded_file is not None:
             image = Image.open(uploaded_file)
-            st.image(image, caption="Input Image", use_container_width=True)
+            st.image(image, caption="Input Image", width="stretch")
 
             if show_debug:
-                st.markdown("**🔍 Image Metadata:**")
-                st.write(f"- File Format: {image.format}")
-                st.write(f"- Color Mode: {image.mode}")
-                st.write(f"- Dimensions: {image.size}")
+                info = get_image_info(image)
+                st.markdown("**Image Metadata:**")
+                st.write(f"- File Format: {info['format']}")
+                st.write(f"- Color Mode: {info['mode']}")
+                st.write(f"- Dimensions: {info['width']} x {info['height']}")
 
-            st.markdown("""
-            **Image Quality Requirements:**
-            - ✅ High-resolution images recommended
-            - ✅ Adequate illumination conditions
-            - ✅ Minimal compression artifacts
-            """)
+            st.markdown(
+                """
+            <div class="upload-tips">
+                <p><strong>Tips for best results:</strong></p>
+                <p>&#10003; High-resolution images recommended</p>
+                <p>&#10003; Ensure document text is clearly legible</p>
+                <p>&#10003; Minimal compression artifacts</p>
+            </div>
+            """,
+                unsafe_allow_html=True,
+            )
 
     with col2:
-        st.markdown("### 📊 Analysis Results")
+        st.markdown(
+            """
+        <div class="section-title">
+            <span class="icon">&#128202;</span> Analysis Results
+        </div>
+        """,
+            unsafe_allow_html=True,
+        )
 
         if uploaded_file is not None:
-            if st.button("🔍 Analyze Image", use_container_width=True):
-                with st.spinner("🔄 Analyzing image..."):
-                    # Preprocess using selected method
-                    img = preprocess_image(image, method=preprocess_method)
+            if st.button("Run Forensic Analysis", width="stretch"):
+                with st.spinner("Analyzing image with Gemini AI..."):
+                    # Prepare image bytes for the API
+                    image_bytes, mime_type = prepare_image_for_api(image)
 
-                    if img is None:
-                        st.error("❌ Could not process the uploaded image.")
+                    if image_bytes is None:
+                        st.error("Could not process the uploaded image.")
                         return
 
                     if show_debug:
-                        st.markdown("**🔍 Preprocessing Pipeline Diagnostics:**")
-                        st.write(f"- Selected Method: {preprocess_method}")
-                        st.write(f"- Tensor Shape: {img.shape}")
-                        st.write(f"- Data Type: {img.dtype}")
-                        st.write(f"- Value Range: [{img.min():.4f}, {img.max():.4f}]")
-                        st.write(f"- Statistical Mean: {img.mean():.4f}")
-                        st.write(f"- Standard Deviation: {img.std():.4f}")
+                        st.markdown("**API Request Diagnostics:**")
+                        st.write(f"- Image size: {len(image_bytes):,} bytes")
+                        st.write(f"- MIME type: {mime_type}")
+                        st.write(f"- Mode: {analysis_type}")
+                        st.write(f"- Model: {analyzer.model_name}")
 
-                    # Predict
-                    img_batch = np.expand_dims(img, axis=0)
-
-                    if show_debug:
-                        st.write(f"- Input Batch Shape: {img_batch.shape}")
-
-                    prediction = model.predict(img_batch, verbose=0)
-                    probs = np.array(prediction).squeeze().astype(float)
+                    # Analyze with Gemini
+                    result = analyzer.analyze_image(
+                        image_bytes, analysis_type=analysis_type, mime_type=mime_type
+                    )
 
                     if show_debug:
-                        st.markdown("**🔍 Model Output Diagnostics:**")
-                        st.write(f"- Output Tensor Shape: {prediction.shape}")
-                        st.write(f"- Probability Distribution: {probs}")
+                        st.markdown("**Raw API Response:**")
+                        st.json(result)
 
-                    # Get results
-                    answer_idx = int(np.argmax(probs))
-                    confidence = float(probs[answer_idx]) * 100
+                    # Extract results
+                    verdict = result.get("verdict", "UNKNOWN")
+                    confidence = float(result.get("confidence", 0))
+                    fake_score = float(result.get("fake_score", 50))
+                    real_score = float(result.get("real_score", 50))
+                    reasoning = result.get("reasoning", "No analysis available.")
+                    indicators = result.get("indicators", [])
 
-                    class_labels = ['Fake', 'Real']
-                    pred_label = class_labels[answer_idx]
-
-                    fake_confidence = float(probs[0]) * 100
-                    real_confidence = float(probs[1]) * 100
-
-                    # Display results with visual feedback
-                    if pred_label == "Fake":
-                        st.error("### 🚨 DETECTION RESULT: FAKE (AI-Generated)")
-                        st.markdown("The input image exhibits characteristics consistent with **synthetic generation** by artificial intelligence systems.")
+                    # ---- VERDICT CARD ----
+                    if verdict == "FRAUDULENT":
+                        st.markdown(
+                            """
+                        <div class="verdict-card verdict-fake">
+                            <div class="verdict-label" style="color: #fca5a5;">Detection Result</div>
+                            <div class="verdict-title" style="color: #f87171;">FRAUDULENT</div>
+                            <div class="verdict-desc" style="color: #fca5a5;">
+                                This image exhibits strong forensic indicators of manipulation, forgery, or synthetic generation.
+                            </div>
+                        </div>
+                        """,
+                            unsafe_allow_html=True,
+                        )
+                    elif verdict == "AUTHENTIC":
+                        st.markdown(
+                            """
+                        <div class="verdict-card verdict-real">
+                            <div class="verdict-label" style="color: #6ee7b7;">Detection Result</div>
+                            <div class="verdict-title" style="color: #34d399;">AUTHENTIC</div>
+                            <div class="verdict-desc" style="color: #6ee7b7;">
+                                This image exhibits characteristics consistent with genuine, untampered photographic content.
+                            </div>
+                        </div>
+                        """,
+                            unsafe_allow_html=True,
+                        )
                     else:
-                        st.success("### ✅ DETECTION RESULT: AUTHENTIC")
-                        st.markdown("The input image exhibits characteristics consistent with **genuine photographic content**.")
+                        st.markdown(
+                            """
+                        <div class="verdict-card verdict-unknown">
+                            <div class="verdict-label" style="color: #fde68a;">Detection Result</div>
+                            <div class="verdict-title" style="color: #fbbf24;">INCONCLUSIVE</div>
+                            <div class="verdict-desc" style="color: #fde68a;">
+                                The analysis could not reach a definitive conclusion regarding the authenticity of the image.
+                            </div>
+                        </div>
+                        """,
+                            unsafe_allow_html=True,
+                        )
 
-                    st.markdown("---")
-                    st.markdown("**📈 Classification Confidence Scores:**")
+                    # ---- CONFIDENCE BARS ----
+                    st.markdown(
+                        """
+                    <div style="margin-top: 0.5rem; margin-bottom: 0.25rem;">
+                        <div class="sg-title" style="font-size: 0.7rem; font-weight: 700;
+                                    letter-spacing: 0.12em; text-transform: uppercase;
+                                    color: #6a6a90; margin-bottom: 0.75rem;">
+                            Confidence Scores
+                        </div>
+                    </div>
+                    """,
+                        unsafe_allow_html=True,
+                    )
 
-                    # Fake confidence
-                    st.markdown("🚨 **Synthetic (AI-Generated):**")
-                    st.progress(fake_confidence / 100)
-                    st.write(f"**{fake_confidence:.2f}%**")
+                    fake_width = min(fake_score, 100)
+                    real_width = min(real_score, 100)
 
-                    st.markdown("")  # Spacer
+                    st.markdown(
+                        f"""
+                    <div class="score-bar-container score-bar-fake">
+                        <div class="score-bar-label">
+                            <span style="color: #fca5a5;">Fraudulent Indicators</span>
+                            <span style="color: #f87171; font-weight: 700;">{fake_score:.1f}%</span>
+                        </div>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" style="width: {fake_width}%;"></div>
+                        </div>
+                    </div>
 
-                    # Real confidence
-                    st.markdown("✅ **Authentic (Genuine):**")
-                    st.progress(real_confidence / 100)
-                    st.write(f"**{real_confidence:.2f}%**")
+                    <div class="score-bar-container score-bar-real">
+                        <div class="score-bar-label">
+                            <span style="color: #6ee7b7;">Authentic Indicators</span>
+                            <span style="color: #34d399; font-weight: 700;">{real_score:.1f}%</span>
+                        </div>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" style="width: {real_width}%;"></div>
+                        </div>
+                    </div>
+                    """,
+                        unsafe_allow_html=True,
+                    )
 
-                    st.markdown("---")
+                    # ---- REASONING ----
+                    st.markdown(
+                        f"""
+                    <div class="reasoning-card">
+                        <div class="reasoning-title">Forensic Analysis</div>
+                        <div class="reasoning-body">{reasoning}</div>
+                    </div>
+                    """,
+                        unsafe_allow_html=True,
+                    )
 
-                    # Additional info
-                    st.info(f"**Classification Output:** {pred_label} (Confidence: {confidence:.2f}%)")
+                    # ---- FORENSIC INDICATORS as chips ----
+                    if indicators:
+                        chips_html = ""
+                        for ind in indicators:
+                            chips_html += f'<span class="forensic-chip">{ind}</span>'
+
+                        st.markdown(
+                            f"""
+                        <div style="margin-top: 1rem;">
+                            <div class="sg-title" style="font-size: 0.7rem; font-weight: 700;
+                                        letter-spacing: 0.12em; text-transform: uppercase;
+                                        color: #6a6a90; margin-bottom: 0.5rem;">
+                                Detected Anomalies
+                            </div>
+                            <div class="forensic-tags">
+                                {chips_html}
+                            </div>
+                        </div>
+                        """,
+                            unsafe_allow_html=True,
+                        )
+
+                    # ---- CONFIDENCE SUMMARY ----
+                    if verdict == "FRAUDULENT":
+                        cs_color = "#f87171"
+                    elif verdict == "AUTHENTIC":
+                        cs_color = "#34d399"
+                    else:
+                        cs_color = "#fbbf24"
+
+                    st.markdown(
+                        f"""
+                    <div class="confidence-summary" style="margin-top: 1.25rem;">
+                        <div class="cs-label">Classification Output</div>
+                        <div class="cs-value" style="color: {cs_color};">{verdict} &mdash; {confidence:.1f}% confidence</div>
+                    </div>
+                    """,
+                        unsafe_allow_html=True,
+                    )
         else:
-            st.info("👆 Please upload an image file and initiate analysis to view detection results.")
+            st.markdown(
+                """
+            <div style="text-align: center; padding: 3rem 1rem;
+                        color: #6a6a90; animation: fadeIn 0.6s ease-out;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5;">&#128269;</div>
+                <p style="font-size: 0.95rem; color: #6a6a90 !important;">
+                    Upload an image and select analysis mode to begin
+                </p>
+            </div>
+            """,
+                unsafe_allow_html=True,
+            )
 
     # Render footer
     render_footer()
 
 
 if __name__ == "__main__":
-    print("=" * 80)
-    print("🚀 DeepFake Detection System - AICS 2025")
-    print("   33rd Irish Conference on Artificial Intelligence and Cognitive Science")
-    print("   Developed by: Emin Cem Koyluoglu")
-    print("=" * 80)
     main()
